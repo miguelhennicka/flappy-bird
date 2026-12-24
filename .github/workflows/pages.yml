@@ -23,7 +23,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Configure Pages
+      - name: Validate JavaScript\n        run: |\n          node --check js/systems.js\n          node --check js/game.js\n      - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
