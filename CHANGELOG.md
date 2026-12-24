@@ -18,3 +18,11 @@
 - Os personagens incluídos são sprites estáticos com movimento de voo por inclinação/balanço; animações de asas em frames dedicados ainda não foram adicionadas.
 - A coleção inicial contém dois personagens originais, não os vinte conceitos da especificação completa.
 - Não foi executado teste manual real em dispositivos Android/iOS nesta etapa.
+
+
+## SKY HOP 3.0 — progressão local
+- Adicionado sistema de missões diárias e semanais com progresso, resgate único e recompensas em moedas/XP.
+- Adicionadas dez patentes por XP.
+- Adicionadas telas de perfil e ranking local com indicação explícita de que não é global.
+- Workflow agora valida a sintaxe do módulo de progressão.
+- Animações frame a frame dos personagens continuam pendentes; ver ANIMATION_GUIDE.md.
