@@ -29,6 +29,7 @@ jobs:
           node --check js/systems.js
           node --check js/version.js
           node --check js/biomes.js
+          node --check js/characters.js
           node --check js/game.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
