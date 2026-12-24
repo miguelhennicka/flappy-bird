@@ -26,3 +26,9 @@
 - Adicionadas telas de perfil e ranking local com indicação explícita de que não é global.
 - Workflow agora valida a sintaxe do módulo de progressão.
 - Animações frame a frame dos personagens continuam pendentes; ver ANIMATION_GUIDE.md.
+
+
+## Atualização de conteúdo e economia — 23/12/2026
+- Adicionado bônus diário resgatável com sequência de login e recompensa progressiva de moedas + XP.
+- Adicionadas moedas bônus colecionáveis dentro dos vãos dos obstáculos; coleta dá feedback visual, sonoro e vibração opcional.
+- Atualizados os créditos com três recursos CC0 encontrados e links diretos para suas páginas originais. Eles ainda não foram incorporados como arquivos binários.
