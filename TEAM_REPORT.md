@@ -57,3 +57,10 @@ Este relatório distingue o que está no código do que ainda é planejamento.
 - Ranking é local e não global/online.
 - Spritesheets animados não foram produzidos: a ferramenta de arte conectada está sem créditos. Personagens continuam sem animação frame a frame e permanecem pendentes.
 - Não foi possível executar testes manuais em aparelhos físicos nesta etapa.
+
+
+## Atualização de conteúdo e economia — 23/12/2026
+- Curadoria externa: pesquisadas dez frentes de recursos (personagens animados, pássaros, cenários, tilesets, UI, efeitos, áudio, fundos, partículas e licenças). Foram selecionadas fontes CC0 com licença declarada na página original.
+- Sistemas: bônus diário em sequência com recompensa em moedas/XP; moedas colecionáveis dentro dos obstáculos.
+- QA/revisão: conferidas as conexões do botão de bônus, painel diário, spawn/render/colisão de moedas e persistência da progressão no código-fonte.
+- Limitação: não há suporte a dez agentes paralelos independentes nesta sessão; as funções foram executadas sequencialmente. Também não foi possível incorporar arquivos PNG/ZIP externos porque o ambiente de edição do repositório aceita texto, mas não upload binário direto. Os recursos ficam documentados como candidatos, não como integrados.
