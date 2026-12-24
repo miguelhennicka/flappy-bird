@@ -64,3 +64,20 @@ Este relatório distingue o que está no código do que ainda é planejamento.
 - Sistemas: bônus diário em sequência com recompensa em moedas/XP; moedas colecionáveis dentro dos obstáculos.
 - QA/revisão: conferidas as conexões do botão de bônus, painel diário, spawn/render/colisão de moedas e persistência da progressão no código-fonte.
 - Limitação: não há suporte a dez agentes paralelos independentes nesta sessão; as funções foram executadas sequencialmente. Também não foi possível incorporar arquivos PNG/ZIP externos porque o ambiente de edição do repositório aceita texto, mas não upload binário direto. Os recursos ficam documentados como candidatos, não como integrados.
+
+
+## SKY HOP 3.1.0 — auditoria de qualidade e versionamento (24/12/2026)
+
+### Auditoria inicial
+- **IA:** não existe IA de inimigos/personagens no código atual. O jogo implementa obstáculos gerados proceduralmente com posição vertical aleatória. Não inventar um relatório de IA corrigida quando esse sistema não existe.
+- **HUD:** elementos atuais identificados: pontuação, nome do bioma, moedas e botão de pausa. Barra de vida, habilidades e indicadores de combate não se aplicam ao gameplay atual.
+- **Versão:** criada fonte central em `js/version.js` e etiqueta discreta no canto inferior direito da tela.
+
+### Publicação e QA
+- A execução GitHub Actions do commit `14f50bf` passou pelas quatro verificações `node --check`, configuração do Pages e upload do artefato.
+- A etapa Deploy falhou porque a action informou que não encontrou artefato `github-pages`, embora o passo anterior tenha registrado upload bem-sucedido. Causa provável: inconsistência/indisponibilidade na consulta de artefatos do GitHub Actions; ainda não confirmada.
+- Não foi realizado teste manual real no navegador nem em aparelho físico.
+- Próximas prioridades: resolver a confiabilidade do deploy; executar testes funcionais no browser; revisar layout da HUD em proporções mobile; decidir se o jogo continuará sem IA de inimigos ou se uma mecânica nova será especificada separadamente.
+
+### Limites de equipe
+As especialidades são frentes de revisão sequenciais, não funcionários humanos nem agentes independentes executando trabalho em paralelo.
