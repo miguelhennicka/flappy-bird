@@ -26,7 +26,8 @@ jobs:
       - name: Validate JavaScript
         run: |
           node --check js/progression.js
-          node --check js/systems.js\n          node --check js/version.js
+          node --check js/systems.js
+          node --check js/version.js
           node --check js/biomes.js
           node --check js/game.js
       - name: Configure Pages
