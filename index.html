@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#70c5ce">
+<title>Flappy — jogo mobile</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#70c5ce; }
+  body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #game { display:block; width:100vw; height:100dvh; touch-action:none; }
+  #hint { position:fixed; left:0; right:0; bottom:max(12px, env(safe-area-inset-bottom)); text-align:center;
+    color:rgba(255,255,255,.85); font-size:12px; text-shadow:0 1px 2px #38666b; pointer-events:none; }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Jogo estilo Flappy Bird"></canvas>
+<div id="hint">TOQUE NA TELA PARA VOAR</div>
+<script>
+(() => {
+  "use strict";
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const hint = document.getElementById("hint");
+  let W=360, H=640, dpr=1, scale=1, last=0, raf=0;
+  const GROUND_H=86;
+  let state="ready", score=0, best=0, bird, pipes=[], spawnTimer=0, groundOffset=0;
+  let audioCtx=null;
+  try { best = Number(localStorage.getItem("flappy_best") || 0) || 0; } catch (_) {}
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    W = Math.max(280, rect.width); H = Math.max(420, rect.height);
+    canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0); scale = Math.min(W/360, H/640);
+  }
+  window.addEventListener("resize", resize, {passive:true}); resize();
+  function reset() {
+    score=0; bird={x:W*.29, y:H*.43, vy:0, r:13*scale, rot:0};
+    pipes=[]; spawnTimer=.55; groundOffset=0; state="ready";
+    hint.textContent="TOQUE NA TELA PARA VOAR";
+  }
+  reset();
+  function beep(freq=520, duration=.055, type="sine", volume=.035) {
+    try {
+      audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state==="suspended") audioCtx.resume();
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type=type; o.frequency.value=freq; g.gain.value=volume;
+      o.connect(g); g.connect(audioCtx.destination); o.start();
+      g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+      o.stop(audioCtx.currentTime+duration);
+    } catch (_) {}
+  }
+  function flap() { bird.vy=-390*scale; beep(620,.05,"square",.018); }
+  function action(e) {
+    if (e) e.preventDefault();
+    if (state==="ready") { state="playing"; hint.textContent=""; flap(); }
+    else if (state==="playing") flap();
+    else if (state==="over") { reset(); state="playing"; hint.textContent=""; flap(); }
+  }
+  canvas.addEventListener("pointerdown", action, {passive:false});
+  window.addEventListener("keydown", e => {
+    if (e.code==="Space" || e.code==="ArrowUp") { e.preventDefault(); action(e); }
+  });
+  document.addEventListener("visibilitychange", () => { last=0; });
+  function addPipe() {
+    const gap=Math.max(128*scale,Math.min(168*scale,H*.255)), margin=85*scale;
+    const usable=Math.max(100,H-GROUND_H-gap-2*margin), top=margin+Math.random()*usable;
+    pipes.push({x:W+8,top,gap,w:58*scale,passed:false});
+  }
+  function endGame() {
+    if(state!=="playing") return;
+    state="over"; beep(170,.22,"sawtooth",.035);
+    if(score>best){best=score;try{localStorage.setItem("flappy_best",String(best));}catch(_){}}
+    hint.textContent="TOQUE PARA JOGAR NOVAMENTE";
+  }
+  function update(dt) {
+    if(state!=="playing") return;
+    const speed=175*scale; bird.vy+=1450*scale*dt; bird.y+=bird.vy*dt;
+    bird.rot=Math.max(-.45,Math.min(1.15,bird.vy/520));
+    spawnTimer-=dt; if(spawnTimer<=0){addPipe();spawnTimer=1.42;}
+    groundOffset=(groundOffset+speed*dt)%(24*scale);
+    for(const p of pipes){
+      p.x-=speed*dt;
+      if(!p.passed&&p.x+p.w<bird.x){p.passed=true;score++;beep(880,.07,"sine",.025);}
+      const r=bird.r*.78, withinX=bird.x+r>p.x&&bird.x-r<p.x+p.w;
+      if(withinX&&(bird.y-r<p.top||bird.y+r>p.top+p.gap))endGame();
+    }
+    pipes=pipes.filter(p=>p.x+p.w>-10);
+    if(bird.y-bird.r<0||bird.y+bird.r>H-GROUND_H)endGame();
+  }
+  function roundedRect(x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+  function drawBackground(){
+    const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#70c5ce");sky.addColorStop(1,"#b8e7d6");
+    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);ctx.fillStyle="rgba(255,255,255,.62)";
+    for(let i=0;i<4;i++){
+      const x=((i*123-(groundOffset*.28))%(W+120)+W+120)%(W+120)-50,y=H*(.15+(i%3)*.12);
+      ctx.beginPath();ctx.arc(x,y,15*scale,0,Math.PI*2);ctx.arc(x+18*scale,y-8*scale,19*scale,0,Math.PI*2);
+      ctx.arc(x+39*scale,y,14*scale,0,Math.PI*2);ctx.fill();
+    }
+    ctx.fillStyle="#9bd6a0";ctx.beginPath();ctx.moveTo(0,H-GROUND_H);
+    for(let x=0;x<=W+40;x+=40)ctx.lineTo(x,H-GROUND_H-25*scale-Math.sin(x*.018)*18*scale);
+    ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+  }
+  function drawPipe(p){
+    const cap=12*scale,bottomY=p.top+p.gap,grad=ctx.createLinearGradient(p.x,0,p.x+p.w,0);
+    grad.addColorStop(0,"#4b9d25");grad.addColorStop(.45,"#82d63d");grad.addColorStop(1,"#347e1d");
+    roundedRect(p.x,-4,p.w,p.top+4,3*scale,grad);roundedRect(p.x-4,p.top-cap,p.w+8,cap,4*scale,"#65bd31");
+    roundedRect(p.x,bottomY,p.w,H-GROUND_H-bottomY+5,3*scale,grad);roundedRect(p.x-4,bottomY,p.w+8,cap,4*scale,"#65bd31");
+    ctx.fillStyle="rgba(255,255,255,.22)";ctx.fillRect(p.x+9*scale,0,5*scale,Math.max(0,p.top-cap));
+    ctx.fillRect(p.x+9*scale,bottomY+cap,5*scale,Math.max(0,H-GROUND_H-bottomY-cap));
+  }
+  function drawBird(time){
+    const bob=state==="ready"?Math.sin(time/180)*4*scale:0;ctx.save();ctx.translate(bird.x,bird.y+bob);ctx.rotate(bird.rot);
+    ctx.fillStyle="#e5a52e";ctx.beginPath();ctx.ellipse(-3*scale,4*scale,9*scale,6*scale,-.3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#ffd84a";ctx.beginPath();ctx.ellipse(0,0,15*scale,12*scale,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#c58a25";ctx.lineWidth=1.4*scale;ctx.stroke();
+    ctx.fillStyle="#fff0b5";ctx.beginPath();ctx.ellipse(4*scale,5*scale,8*scale,5*scale,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#f18a32";ctx.beginPath();ctx.moveTo(11*scale,-1*scale);ctx.lineTo(23*scale,3*scale);
+    ctx.lineTo(11*scale,6*scale);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(6*scale,-6*scale,4.2*scale,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#222";ctx.beginPath();ctx.arc(7.5*scale,-6*scale,1.8*scale,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+  function drawGround(){
+    const y=H-GROUND_H;ctx.fillStyle="#ded895";ctx.fillRect(0,y,W,GROUND_H);
+    ctx.fillStyle="#83c744";ctx.fillRect(0,y,W,12*scale);ctx.fillStyle="#5caa32";ctx.fillRect(0,y,W,3*scale);
+    ctx.strokeStyle="rgba(110,120,50,.24)";ctx.lineWidth=1;
+    for(let x=-groundOffset;x<W;x+=24*scale){ctx.beginPath();ctx.moveTo(x,y+19*scale);ctx.lineTo(x+13*scale,y+29*scale);
+      ctx.moveTo(x+8*scale,y+45*scale);ctx.lineTo(x+20*scale,y+55*scale);ctx.stroke();}
+  }
+  function drawText(text,x,y,size,color="#fff",stroke="#654b35",line=4){
+    ctx.font=`900 ${size*scale}px system-ui, sans-serif`;ctx.textAlign="center";ctx.lineJoin="round";
+    ctx.lineWidth=line*scale;ctx.strokeStyle=stroke;ctx.strokeText(text,x,y);ctx.fillStyle=color;ctx.fillText(text,x,y);
+  }
+  function render(time=0){
+    drawBackground();for(const p of pipes)drawPipe(p);drawGround();drawBird(time);
+    if(state==="playing"||state==="over")drawText(String(score),W/2,76*scale,42);
+    if(state==="ready"){drawText("FLAPPY",W/2,H*.27,38,"#fff","#4b7370",5);drawText("TOQUE PARA COMEÇAR",W/2,H*.34,15,"#fff","#4b7370",3);}
+    if(state==="over"){
+      roundedRect(W/2-125*scale,H*.34,250*scale,150*scale,12*scale,"rgba(255,255,255,.94)");
+      drawText("FIM DE JOGO",W/2,H*.34+38*scale,23,"#e65b37","#fff",1);
+      ctx.font=`700 ${15*scale}px system-ui`;ctx.textAlign="center";ctx.fillStyle="#55483d";
+      ctx.fillText(`Pontos: ${score}`,W/2,H*.34+72*scale);ctx.fillText(`Recorde: ${best}`,W/2,H*.34+99*scale);
+      ctx.fillStyle="#5a9f3a";ctx.font=`800 ${13*scale}px system-ui`;ctx.fillText("TOQUE PARA REINICIAR",W/2,H*.34+128*scale);
+    }
+    if(state!=="over"&&state!=="ready"){ctx.font=`700 ${12*scale}px system-ui`;ctx.textAlign="center";
+      ctx.fillStyle="rgba(255,255,255,.75)";ctx.fillText("TOQUE PARA BATER AS ASAS",W/2,H-GROUND_H-17*scale);}
+  }
+  function loop(ts){if(!last)last=ts;const dt=Math.min((ts-last)/1000,.033);last=ts;update(dt);render(ts);raf=requestAnimationFrame(loop);}
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
