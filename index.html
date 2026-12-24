@@ -168,16 +168,21 @@
   function drawGround(){
     const y=H-GROUND_H;
     if(assetsReady){
-      const tex=assets.foreground, ratio=tex.naturalHeight?tex.naturalWidth/tex.naturalHeight:4;
-      const h=Math.min(GROUND_H,Math.max(36*scale,tex.naturalHeight*2*scale));
-      const w=h*ratio, offset=groundOffset%(w||1);
       ctx.imageSmoothingEnabled=false;
-      for(let x=-offset;x<W;x+=w)ctx.drawImage(tex,x,y+GROUND_H-h,w,h);
-      // The original tileset is also used for the dirt strip under the foreground.
+      // Layer the original city foreground behind the ground, with slow parallax.
+      const skyline=assets.foreground;
+      const sh=Math.min(H*.58,skyline.naturalHeight*2*scale);
+      const sw=sh*(skyline.naturalWidth/skyline.naturalHeight);
+      const offset=(groundOffset*.48)%(sw||1);
+      for(let x=-offset;x<W;x+=sw)ctx.drawImage(skyline,x,y-sh+GROUND_H*.18,sw,sh);
+      // Two rows of actual terrain tiles from the same pixel-art set.
       const tile=16*scale;
       for(let x=0;x<W;x+=tile){
-        ctx.drawImage(assets.ground,16,80,16,16,x,y+GROUND_H-tile,tile,tile);
+        ctx.drawImage(assets.ground,16,80,16,16,x,y,tile,tile);
+        ctx.drawImage(assets.ground,64,80,16,16,x,y+tile,tile,tile);
       }
+      ctx.fillStyle="rgba(20,45,35,.18)";
+      ctx.fillRect(0,y,W,2*scale);
     } else {
       ctx.fillStyle="#8d5a36";ctx.fillRect(0,y,W,GROUND_H);
       ctx.fillStyle="#61b849";ctx.fillRect(0,y,W,10*scale);
