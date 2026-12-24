@@ -25,6 +25,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Validate JavaScript
         run: |
+          node --check js/progression.js
           node --check js/systems.js
           node --check js/biomes.js
           node --check js/game.js
