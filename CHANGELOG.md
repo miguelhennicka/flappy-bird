@@ -51,3 +51,12 @@
 - Atualizada a versão centralizada para `3.2.0` em `js/version.js`.
 - Atualizado o título da página para SKY HOP 3.2.0.
 - A versão aparece discretamente no canto inferior direito, inclusive em telas mobile, respeitando a safe area.
+
+
+## SKY HOP 3.4.0 — personagens animados originais e HUD
+- Adicionados três personagens originais procedurais à loja: Brasa (raposa solar), Mistral (gato das nuvens) e Nova (coruja estelar), com preços e desbloqueio por moedas.
+- Criado renderizador pixel-art em tempo real com animação de voo/idle e variações visuais por personagem; prévias da loja usam o mesmo renderizador.
+- HUD agora mostra o recorde durante a partida, além da pontuação.
+- Mantidos os dois personagens legados e os sistemas existentes de moedas, perfil, missões e progressão.
+- Personagens novos são arte procedural original, não spritesheets externos do itch.io. A integração de pacotes externos permanece pendente.
+- Testes automatizados de sintaxe serão executados pelo workflow do GitHub Actions; teste manual em aparelho físico não realizado.
