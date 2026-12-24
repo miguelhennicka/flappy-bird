@@ -1,0 +1,20 @@
+# Changelog
+
+## SKY HOP 2.0 — reconstrução inicial
+
+- Adicionados dois personagens com artes próprias distintas: Nilo, o Correio do Céu e Morrow, o Corvo Lunar.
+- Removida a técnica antiga que recoloria o mesmo sprite e adicionava acessórios geométricos para simular skins.
+- Adicionada uma ilha flutuante original como elemento de cenário.
+- Adicionado sistema de dez biomas por pontuação e aviso de transição.
+- Adicionada renderização em camadas: cenário atrás, obstáculos no plano de jogo, personagem e chão em primeiro plano.
+- Ajustado o enquadramento para personagem e canos maiores em telas mobile.
+- Adicionado salvamento de nível, XP, partidas, moedas totais e recordes por bioma.
+- Mantidos toque, teclado, pausa, sons, configurações, recorde e GitHub Pages.
+- Adicionada documentação de assets, biomas e equipe.
+
+### Limitações conhecidas desta etapa
+
+- Os biomas usam composição procedural pixelada e ainda não possuem um pacote de spritesheets externo exclusivo cada um.
+- Os personagens incluídos são sprites estáticos com movimento de voo por inclinação/balanço; animações de asas em frames dedicados ainda não foram adicionadas.
+- A coleção inicial contém dois personagens originais, não os vinte conceitos da especificação completa.
+- Não foi executado teste manual real em dispositivos Android/iOS nesta etapa.
