@@ -22,17 +22,25 @@
   "use strict";
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d", { alpha: false });
-  // CC0 Flappy Bird asset atlas by MegaCrash (itch.io).
-  const atlas = new Image();
-  atlas.crossOrigin = "anonymous";
-  atlas.src = "https://img.itch.zone/aW1nLzE0MTE1NDAxLnBuZw%3D%3D/original/4lR3PT.png";
-  const groundAtlas = new Image();
-  groundAtlas.crossOrigin = "anonymous";
-  groundAtlas.src = "https://img.itch.zone/aW1nLzE5OTUzNjE5LnBuZw%3D%3D/original/j%2BEofL.png";
+  // Real CC0 pixel-art sprites by MegaCrash, sourced from a public project
+  // that credits the original asset author. Images are preloaded before play.
+  const assetBase = "https://raw.githubusercontent.com/luevano/flappybirdgodot/main/";
+  const assets = {};
+  const assetFiles = {
+    bird: "player/sprites/bird_1.png",
+    background: "background/sprites/background_1_bg.png",
+    foreground: "background/sprites/background_1_fg.png",
+    pipes: "world_tile_map/sprites/pipes.png",
+    ground: "world_tile_map/sprites/tiles.png"
+  };
+  const assetPromises = Object.entries(assetFiles).map(([key,path]) => new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => { assets[key] = img; resolve(true); };
+    img.onerror = () => resolve(false);
+    img.src = assetBase + path;
+  }));
   let assetsReady = false;
-  Promise.all([atlas.decode().catch(()=>null),groundAtlas.decode().catch(()=>null)]).then(()=> {
-    assetsReady = atlas.naturalWidth > 0 && groundAtlas.naturalWidth > 0;
-  });
+  Promise.all(assetPromises).then(results => { assetsReady = results.every(Boolean); });
   const hint = document.getElementById("hint");
   let W=360, H=640, dpr=1, scale=1, last=0, raf=0;
   const GROUND_H=86;
@@ -105,40 +113,42 @@
   }
   function roundedRect(x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
   function drawBackground(){
-    // Sky base stays crisp; pixel clouds from the CC0 asset preview atlas.
-    ctx.fillStyle="#8de7f0";ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#79d6eb";ctx.fillRect(0,0,W,H);
     if(assetsReady){
-      // Crop the sky/cloud strip from the author's pixel-art showcase.
+      const bg=assets.background;
+      const bgScale=Math.max(W/bg.naturalWidth,(H-GROUND_H)/bg.naturalHeight);
+      const bw=bg.naturalWidth*bgScale,bh=bg.naturalHeight*bgScale;
+      const offset=(groundOffset*.18)%bw;
       ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(atlas,0,0,640,92,0,0,W,H-GROUND_H);
+      ctx.drawImage(bg,-offset,0,bw,bh);
+      ctx.drawImage(bg,bw-offset,0,bw,bh);
     } else {
-      ctx.fillStyle="#c8f4f5";
+      ctx.fillStyle="#b9f0f4";
       for(let i=0;i<5;i++){
         const x=((i*119-groundOffset*.2)%(W+80)+W+80)%(W+80)-40;
         ctx.fillRect(x,H*.16,34*scale,8*scale);
         ctx.fillRect(x+8*scale,H*.13,18*scale,8*scale);
       }
     }
-    // A soft distant skyline from the source sheet gives the scene depth.
-    ctx.fillStyle="rgba(42,112,107,.20)";
-    ctx.fillRect(0,H-GROUND_H-44*scale,W,44*scale);
   }
   function drawPipe(p){
     const bottomY=p.top+p.gap;
     if(assetsReady){
+      const tex=assets.pipes, tw=32, th=16;
+      const dw=p.w, scaleY=dw/tw, tileH=th*scaleY;
       ctx.imageSmoothingEnabled=false;
-      // Green pipe sprite cropped from the original CC0 16x16-inspired atlas.
-      // Use the pipe's own pixel texture for both upper and lower obstacles.
-      const sx=63, sw=32;
-      const capH=18*scale;
-      ctx.drawImage(atlas,sx,0,sw,112,p.x,-2,p.w,p.top+2);
-      ctx.drawImage(atlas,sx,116,sw,112,p.x,bottomY,p.w,H-GROUND_H-bottomY+2);
-      // crisp dark outline helps retain contrast on bright backgrounds
-      ctx.strokeStyle="#174d3b";ctx.lineWidth=Math.max(1,2*scale);
-      ctx.strokeRect(p.x,p.top-p.w*.08,p.w,p.w*.08);
-      ctx.strokeRect(p.x,bottomY,p.w,p.w*.08);
+      // Repeated body tiles preserve the original 32x16 sprite proportions.
+      for(let y=0;y<p.top-tileH;y+=tileH){
+        ctx.drawImage(tex,0,32,tw,th,p.x,y,dw,tileH);
+      }
+      // Pipe cap facing the gap.
+      ctx.drawImage(tex,0,48,tw,th,p.x,p.top-tileH,dw,tileH);
+      for(let y=bottomY+tileH;y<H-GROUND_H;y+=tileH){
+        ctx.drawImage(tex,0,32,tw,th,p.x,y,dw,tileH);
+      }
+      ctx.drawImage(tex,0,16,tw,th,p.x,bottomY,dw,tileH);
     } else {
-      ctx.fillStyle="#218b48";ctx.fillRect(p.x,0,p.w,p.top);
+      ctx.fillStyle="#258c48";ctx.fillRect(p.x,0,p.w,p.top);
       ctx.fillRect(p.x,bottomY,p.w,H-GROUND_H-bottomY);
     }
   }
@@ -146,12 +156,9 @@
     const bob=state==="ready"?Math.sin(time/150)*3*scale:0;
     ctx.save();ctx.translate(bird.x,bird.y+bob);ctx.rotate(bird.rot);
     if(assetsReady){
+      const frame=state==="over"?0:Math.floor(time/90)%4;
       ctx.imageSmoothingEnabled=false;
-      // Yellow bird sprite from MegaCrash's CC0 asset pack.
-      // Two neighboring poses are alternated to suggest wing movement.
-      const frame=Math.floor(time/115)%2;
-      const sx=frame===0?37:37, sy=frame===0?105:105;
-      ctx.drawImage(atlas,sx,sy,18,18,-18*scale,-18*scale,36*scale,36*scale);
+      ctx.drawImage(assets.bird,frame*16,0,16,16,-18*scale,-18*scale,36*scale,36*scale);
     } else {
       ctx.fillStyle="#ffd84a";ctx.beginPath();ctx.ellipse(0,0,15*scale,12*scale,0,0,Math.PI*2);ctx.fill();
       ctx.fillStyle="#f18a32";ctx.fillRect(10*scale,-2*scale,12*scale,5*scale);
@@ -161,11 +168,15 @@
   function drawGround(){
     const y=H-GROUND_H;
     if(assetsReady){
+      const tex=assets.foreground, ratio=tex.naturalHeight?tex.naturalWidth/tex.naturalHeight:4;
+      const h=Math.min(GROUND_H,Math.max(36*scale,tex.naturalHeight*2*scale));
+      const w=h*ratio, offset=groundOffset%(w||1);
       ctx.imageSmoothingEnabled=false;
-      // Repeat a crop from the CC0 ground/terrain atlas.
-      const tile=32*scale;
-      for(let x=-(groundOffset%tile);x<W;x+=tile){
-        ctx.drawImage(groundAtlas,0,192,64,32,x,y,tile,GROUND_H);
+      for(let x=-offset;x<W;x+=w)ctx.drawImage(tex,x,y+GROUND_H-h,w,h);
+      // The original tileset is also used for the dirt strip under the foreground.
+      const tile=16*scale;
+      for(let x=0;x<W;x+=tile){
+        ctx.drawImage(assets.ground,16,80,16,16,x,y+GROUND_H-tile,tile,tile);
       }
     } else {
       ctx.fillStyle="#8d5a36";ctx.fillRect(0,y,W,GROUND_H);
