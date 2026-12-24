@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#172d49">
-<title>SKY HOP — Pixel Bird Adventure</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#172d49"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>SKY HOP 2.0 — Worlds Above</title>
 <style>
 :root{--ink:#17283d;--cream:#fff2c9;--gold:#ffd45a;--panel:#243e5c;--line:#101f34}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#70c5ce}body{font-family:ui-monospace,Menlo,Consolas,monospace;touch-action:manipulation;user-select:none;color:var(--cream)}
@@ -21,15 +21,15 @@ h2{font-size:20px;color:var(--gold);margin:4px 0 14px}.small{font-size:11px;colo
 [hidden]{display:none!important}
 </style></head><body>
 <canvas id="game" aria-label="Sky Hop, jogo de passarinho pixel art"></canvas>
-<div id="hud"><div class="hud-pill">★ <span id="score">0</span></div><div class="row" style="align-items:flex-start"><div class="hud-pill">🟡 <span id="coin-count">0</span></div><button id="pause" aria-label="Pausar">Ⅱ</button></div></div><div id="toast"></div>
+<div id="hud"><div class="hud-pill">★ <span id="score">0</span><div id="biome-name" style="font-size:9px;letter-spacing:1px;margin-top:4px;color:#b9d7e7">VALE VERDE</div></div><div class="row" style="align-items:flex-start"><div class="hud-pill">🟡 <span id="coin-count">0</span></div><button id="pause" aria-label="Pausar">Ⅱ</button></div></div><div id="toast"></div>
 <div id="screen">
-<section class="panel" id="home"><div class="logo">SKY HOP</div><p class="subtitle">PIXEL BIRD ADVENTURE</p><div class="stats"><div class="stat">🏆 RECORD <b id="best">0</b></div><div class="stat">🟡 MOEDAS <b id="home-coins">0</b></div></div>
+<section class="panel" id="home"><div class="logo">SKY HOP</div><p class="subtitle">WORLDS ABOVE • PIXEL ARCADE</p><div class="stats"><div class="stat">🏆 RECORD <b id="best">0</b></div><div class="stat">🟡 MOEDAS <b id="home-coins">0</b></div></div>
 <button class="btn" id="play">▶ JOGAR</button><div class="row"><button class="btn secondary" id="open-skins">✦ SKINS</button><button class="btn ghost" id="open-settings">⚙ CONFIG</button></div><p class="small">Toque ou pressione ESPAÇO para voar.<br>Desvie dos canos e junte moedas!</p></section>
 <section class="panel" id="settings" hidden><h2>⚙ CONFIGURAÇÕES</h2>
 <label class="setting">Volume geral <input id="master" type="range" min="0" max="1" step=".05"></label><label class="setting">Volume dos efeitos <input id="sfx" type="range" min="0" max="1" step=".05"></label>
 <label class="setting">Música <input id="music" type="checkbox"></label><label class="setting">Efeitos sonoros <input id="sounds" type="checkbox"></label><label class="setting">Vibração no celular <input id="vibration" type="checkbox"></label><label class="setting">Modo desempenho <input id="performance" type="checkbox"></label>
 <button class="btn" id="reset-settings">RESTAURAR PADRÃO</button><button class="btn secondary" id="settings-back">VOLTAR</button></section>
-<section class="panel" id="skins" hidden><h2>✦ GUARDA-ROUPA</h2><p class="small">Escolha seu companheiro de voo. Ganhe moedas passando pelos canos!</p><div class="stats"><div class="stat">🟡 SALDO: <b id="shop-coins">0</b></div></div><div id="skin-grid"></div><button class="btn secondary" id="skins-back">VOLTAR</button></section>
+<section class="panel" id="skins" hidden><h2>✦ GUARDA-ROUPA</h2><p class="small">Escolha seu companheiro de voo. Cada personagem tem arte e história próprias.</p><div class="stats"><div class="stat">🟡 SALDO: <b id="shop-coins">0</b></div></div><div id="skin-grid"></div><button class="btn secondary" id="skins-back">VOLTAR</button></section>
 <section class="panel" id="paused" hidden><h2>PAUSADO</h2><p class="small">Respire. O céu continua esperando.</p><button class="btn" id="resume">CONTINUAR</button><button class="btn secondary" id="pause-settings">CONFIGURAÇÕES</button><button class="btn ghost" id="pause-home">MENU PRINCIPAL</button></section>
 <section class="panel" id="gameover" hidden><h2>FIM DE JOGO</h2><div class="stats"><div class="stat">PONTOS <b id="final-score">0</b></div><div class="stat">MOEDAS +<b id="earned">0</b></div></div><p class="small" id="record-message">Boa tentativa!</p><button class="btn" id="retry">↻ JOGAR NOVAMENTE</button><button class="btn secondary" id="over-home">MENU PRINCIPAL</button></section>
-</div><script src="js/systems.js"></script><script src="js/game.js"></script></body></html>
+</div><script src="js/systems.js"></script><script src="js/biomes.js"></script><script src="js/game.js"></script></body></html>
