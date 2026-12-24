@@ -43,3 +43,11 @@
 - A HUD existente apresenta pontuação, bioma, moedas e pausa. Não há barra de vida, habilidades ou indicadores de combate porque essas mecânicas não existem nesta versão.
 - A validação JavaScript da execução anterior passou, mas a publicação falhou na etapa Deploy por não encontrar o artefato Pages após o upload. A causa aparenta estar na consulta do artefato do GitHub Actions; não foi confirmada como erro do código do jogo.
 - Testes manuais em navegador e dispositivos físicos ainda pendentes.
+
+
+## SKY HOP 3.2.0 — versão exibida na interface
+- Corrigido o HTML: o elemento `#version-label` estava ausente, então o script de versão não tinha onde exibir o número.
+- Corrigida a separação da regra CSS `#version-label`, que estava precedida por caracteres de escape literais.
+- Atualizada a versão centralizada para `3.2.0` em `js/version.js`.
+- Atualizado o título da página para SKY HOP 3.2.0.
+- A versão aparece discretamente no canto inferior direito, inclusive em telas mobile, respeitando a safe area.
