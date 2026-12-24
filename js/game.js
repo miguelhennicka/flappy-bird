@@ -52,7 +52,10 @@ function missionCard(m,period,p){
  return card;
 }
 function renderProgress(){
- const p=P.profile(),rank=P.rankFor(p.xp),next=P.nextRank(p.xp);
+ const p=P.profile(),rank=P.rankFor(p.xp),next=P.nextRank(p.xp),login=P.loginStatus();
+ $("login-title").textContent=login.claimed?"✓ BÔNUS DIÁRIO RESGATADO":"🎁 BÔNUS DIÁRIO • DIA "+login.streak;
+ $("login-info").textContent=login.claimed?"Volte amanhã para manter sua sequência.":"Resgate "+login.reward+" moedas e XP. Sequência atual: "+Math.max(0,login.streak-1)+" dia(s).";
+ const loginBtn=$("claim-login");loginBtn.disabled=login.claimed;loginBtn.textContent=login.claimed?"JÁ RESGATADO":"RESGATAR +"+login.reward+" MOEDAS";
  $("daily-list").replaceChildren(...P.daily.map(m=>missionCard(m,"daily",p)));
  $("weekly-list").replaceChildren(...P.weekly.map(m=>missionCard(m,"weekly",p)));
  $("rank-name").textContent=rank.icon+" "+rank.name;$("rank-xp").textContent=p.xp;
@@ -61,7 +64,7 @@ function renderProgress(){
  $("profile-score").textContent=p.totalScore;$("profile-pipes").textContent=p.pipes;$("profile-coins").textContent=p.coinsEarned;
  const list=$("ranking-list");list.replaceChildren();for(const [i,item] of P.leaderboard().entries()){const row=document.createElement("div");row.className="mission";const t=document.createElement("strong");t.textContent="#"+(i+1)+"  "+item.name;const d=document.createElement("small");d.textContent=item.score+" pontos • "+item.rank+" • "+item.updated;row.append(t,d);list.append(row);}
 }
-\nfunction openSettings(){const v=settings;$("master").value=v.master;$("sfx").value=v.sfx;$("music").checked=v.music;$("sounds").checked=v.sounds;$("vibration").checked=v.vibration;$("performance").checked=v.performance;panel("settings");}
+function openSettings(){const v=settings;$("master").value=v.master;$("sfx").value=v.sfx;$("music").checked=v.music;$("sounds").checked=v.sounds;$("vibration").checked=v.vibration;$("performance").checked=v.performance;panel("settings");}
 function saveSetting(){settings={master:Number($("master").value),sfx:Number($("sfx").value),music:$("music").checked,sounds:$("sounds").checked,vibration:$("vibration").checked,performance:$("performance").checked,reduceMotion:settings.reduceMotion,highContrast:settings.highContrast};S.saveSettings(settings);music();}
 ["master","sfx"].forEach(id=>$(id).addEventListener("input",saveSetting));["music","sounds","vibration","performance"].forEach(id=>$(id).addEventListener("change",saveSetting));
 $("reset-settings").onclick=()=>{settings={...S.defaults};S.saveSettings(settings);openSettings();music();showToast("Configurações restauradas");};
