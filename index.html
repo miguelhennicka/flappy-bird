@@ -1,216 +1,35 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#70c5ce">
-<title>Flappy — jogo mobile</title>
+<!doctype html><html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#172d49">
+<title>SKY HOP — Pixel Bird Adventure</title>
 <style>
-  * { box-sizing: border-box; }
-  html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#70c5ce; }
-  body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; touch-action:none; user-select:none; -webkit-user-select:none; }
-  #game { display:block; width:100vw; height:100dvh; touch-action:none; }
-  #hint { position:fixed; left:0; right:0; bottom:max(12px, env(safe-area-inset-bottom)); text-align:center;
-    color:rgba(255,255,255,.85); font-size:12px; text-shadow:0 1px 2px #38666b; pointer-events:none; }
-</style>
-</head>
-<body>
-<canvas id="game" aria-label="Jogo estilo Flappy Bird"></canvas>
-<div id="hint">TOQUE NA TELA PARA VOAR</div>
-<script>
-(() => {
-  "use strict";
-  const canvas = document.getElementById("game");
-  const ctx = canvas.getContext("2d", { alpha: false });
-  // Real CC0 pixel-art sprites by MegaCrash, sourced from a public project
-  // that credits the original asset author. Images are preloaded before play.
-  const assetBase = "./";
-  const assets = {};
-  const assetFiles = {
-    bird: "assets/sprites/bird.png",
-    background: "assets/backgrounds/background.png",
-    foreground: "assets/backgrounds/foreground.png",
-    pipes: "assets/sprites/pipes.png",
-    ground: "assets/sprites/ground-tiles.png"
-  };
-  const assetPromises = Object.entries(assetFiles).map(([key,path]) => new Promise(resolve => {
-    const img = new Image();
-    img.onload = () => { assets[key] = img; resolve(true); };
-    img.onerror = () => resolve(false);
-    img.src = assetBase + path;
-  }));
-  let assetsReady = false;
-  Promise.all(assetPromises).then(results => { assetsReady = results.every(Boolean); });
-  const hint = document.getElementById("hint");
-  let W=360, H=640, dpr=1, scale=1, last=0, raf=0;
-  const GROUND_H=86;
-  let state="ready", score=0, best=0, bird, pipes=[], spawnTimer=0, groundOffset=0;
-  let audioCtx=null;
-  try { best = Number(localStorage.getItem("flappy_best") || 0) || 0; } catch (_) {}
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = canvas.getBoundingClientRect();
-    W = Math.max(280, rect.width); H = Math.max(420, rect.height);
-    canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    scale = Math.min(W/360, H/640);
-  }
-  window.addEventListener("resize", resize, {passive:true}); resize();
-  function reset() {
-    score=0; bird={x:W*.29, y:H*.43, vy:0, r:13*scale, rot:0};
-    pipes=[]; spawnTimer=.55; groundOffset=0; state="ready";
-    hint.textContent="TOQUE NA TELA PARA VOAR";
-  }
-  reset();
-  function beep(freq=520, duration=.055, type="sine", volume=.035) {
-    try {
-      audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state==="suspended") audioCtx.resume();
-      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
-      o.type=type; o.frequency.value=freq; g.gain.value=volume;
-      o.connect(g); g.connect(audioCtx.destination); o.start();
-      g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
-      o.stop(audioCtx.currentTime+duration);
-    } catch (_) {}
-  }
-  function flap() { bird.vy=-390*scale; beep(620,.05,"square",.018); }
-  function action(e) {
-    if (e) e.preventDefault();
-    if (state==="ready") { state="playing"; hint.textContent=""; flap(); }
-    else if (state==="playing") flap();
-    else if (state==="over") { reset(); state="playing"; hint.textContent=""; flap(); }
-  }
-  canvas.addEventListener("pointerdown", action, {passive:false});
-  window.addEventListener("keydown", e => {
-    if (e.code==="Space" || e.code==="ArrowUp") { e.preventDefault(); action(e); }
-  });
-  document.addEventListener("visibilitychange", () => { last=0; });
-  function addPipe() {
-    const gap=Math.max(128*scale,Math.min(168*scale,H*.255)), margin=85*scale;
-    const usable=Math.max(100,H-GROUND_H-gap-2*margin), top=margin+Math.random()*usable;
-    pipes.push({x:W+8,top,gap,w:58*scale,passed:false});
-  }
-  function endGame() {
-    if(state!=="playing") return;
-    state="over"; beep(170,.22,"sawtooth",.035);
-    if(score>best){best=score;try{localStorage.setItem("flappy_best",String(best));}catch(_){}}
-    hint.textContent="TOQUE PARA JOGAR NOVAMENTE";
-  }
-  function update(dt) {
-    if(state!=="playing") return;
-    const speed=175*scale; bird.vy+=1450*scale*dt; bird.y+=bird.vy*dt;
-    bird.rot=Math.max(-.45,Math.min(1.15,bird.vy/520));
-    spawnTimer-=dt; if(spawnTimer<=0){addPipe();spawnTimer=1.42;}
-    groundOffset=(groundOffset+speed*dt)%(24*scale);
-    for(const p of pipes){
-      p.x-=speed*dt;
-      if(!p.passed&&p.x+p.w<bird.x){p.passed=true;score++;beep(880,.07,"sine",.025);}
-      const r=bird.r*.78, withinX=bird.x+r>p.x&&bird.x-r<p.x+p.w;
-      if(withinX&&(bird.y-r<p.top||bird.y+r>p.top+p.gap))endGame();
-    }
-    pipes=pipes.filter(p=>p.x+p.w>-10);
-    if(bird.y-bird.r<0||bird.y+bird.r>H-GROUND_H)endGame();
-  }
-  function roundedRect(x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
-  function drawBackground(){
-    ctx.fillStyle="#79d6eb";ctx.fillRect(0,0,W,H);
-    if(assetsReady){
-      const bg=assets.background;
-      const bgScale=Math.max(W/bg.naturalWidth,(H-GROUND_H)/bg.naturalHeight);
-      const bw=bg.naturalWidth*bgScale,bh=bg.naturalHeight*bgScale;
-      const offset=(groundOffset*.18)%bw;
-      ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(bg,-offset,0,bw,bh);
-      ctx.drawImage(bg,bw-offset,0,bw,bh);
-    } else {
-      ctx.fillStyle="#b9f0f4";
-      for(let i=0;i<5;i++){
-        const x=((i*119-groundOffset*.2)%(W+80)+W+80)%(W+80)-40;
-        ctx.fillRect(x,H*.16,34*scale,8*scale);
-        ctx.fillRect(x+8*scale,H*.13,18*scale,8*scale);
-      }
-    }
-  }
-  function drawPipe(p){
-    const bottomY=p.top+p.gap;
-    if(assetsReady){
-      const tex=assets.pipes, tw=32, th=16;
-      const dw=p.w, scaleY=dw/tw, tileH=th*scaleY;
-      ctx.imageSmoothingEnabled=false;
-      // Repeated body tiles preserve the original 32x16 sprite proportions.
-      for(let y=0;y<p.top-tileH;y+=tileH){
-        ctx.drawImage(tex,0,32,tw,th,p.x,y,dw,tileH);
-      }
-      // Pipe cap facing the gap.
-      ctx.drawImage(tex,0,48,tw,th,p.x,p.top-tileH,dw,tileH);
-      for(let y=bottomY+tileH;y<H-GROUND_H;y+=tileH){
-        ctx.drawImage(tex,0,32,tw,th,p.x,y,dw,tileH);
-      }
-      ctx.drawImage(tex,0,16,tw,th,p.x,bottomY,dw,tileH);
-    } else {
-      ctx.fillStyle="#258c48";ctx.fillRect(p.x,0,p.w,p.top);
-      ctx.fillRect(p.x,bottomY,p.w,H-GROUND_H-bottomY);
-    }
-  }
-  function drawBird(time){
-    const bob=state==="ready"?Math.sin(time/150)*3*scale:0;
-    ctx.save();ctx.translate(bird.x,bird.y+bob);ctx.rotate(bird.rot);
-    if(assetsReady){
-      const frame=state==="over"?0:Math.floor(time/90)%4;
-      ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(assets.bird,frame*16,0,16,16,-18*scale,-18*scale,36*scale,36*scale);
-    } else {
-      ctx.fillStyle="#ffd84a";ctx.beginPath();ctx.ellipse(0,0,15*scale,12*scale,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle="#f18a32";ctx.fillRect(10*scale,-2*scale,12*scale,5*scale);
-    }
-    ctx.restore();
-  }
-  function drawGround(){
-    const y=H-GROUND_H;
-    if(assetsReady){
-      ctx.imageSmoothingEnabled=false;
-      // Layer the original city foreground behind the ground, with slow parallax.
-      const skyline=assets.foreground;
-      const sh=Math.min(H*.58,skyline.naturalHeight*2*scale);
-      const sw=sh*(skyline.naturalWidth/skyline.naturalHeight);
-      const offset=(groundOffset*.48)%(sw||1);
-      for(let x=-offset;x<W;x+=sw)ctx.drawImage(skyline,x,y-sh+GROUND_H*.18,sw,sh);
-      // Two rows of actual terrain tiles from the same pixel-art set.
-      const tile=16*scale;
-      for(let x=0;x<W;x+=tile){
-        ctx.drawImage(assets.ground,16,80,16,16,x,y,tile,tile);
-        ctx.drawImage(assets.ground,64,80,16,16,x,y+tile,tile,tile);
-      }
-      ctx.fillStyle="rgba(20,45,35,.18)";
-      ctx.fillRect(0,y,W,2*scale);
-    } else {
-      ctx.fillStyle="#8d5a36";ctx.fillRect(0,y,W,GROUND_H);
-      ctx.fillStyle="#61b849";ctx.fillRect(0,y,W,10*scale);
-    }
-  }
-  function drawText(text,x,y,size,color="#fff",stroke="#654b35",line=4){
-    ctx.font=`900 ${size*scale}px monospace`;ctx.textAlign="center";ctx.lineJoin="round";
-    ctx.lineWidth=line*scale;ctx.strokeStyle=stroke;ctx.strokeText(text,x,y);ctx.fillStyle=color;ctx.fillText(text,x,y);
-  }
-  function render(time=0){
-    ctx.imageSmoothingEnabled = false;
-    drawBackground();for(const p of pipes)drawPipe(p);drawGround();drawBird(time);
-    if(state==="playing"||state==="over")drawText(String(score),W/2,76*scale,42);
-    if(state==="ready"){drawText("FLAPPY",W/2,H*.27,38,"#fff","#4b7370",5);drawText("TOQUE PARA COMEÇAR",W/2,H*.34,15,"#fff","#4b7370",3);}
-    if(state==="over"){
-      roundedRect(W/2-125*scale,H*.34,250*scale,150*scale,12*scale,"rgba(255,255,255,.94)");
-      drawText("FIM DE JOGO",W/2,H*.34+38*scale,23,"#e65b37","#fff",1);
-      ctx.font=`700 ${15*scale}px monospace`;ctx.textAlign="center";ctx.fillStyle="#55483d";
-      ctx.fillText(`Pontos: ${score}`,W/2,H*.34+72*scale);ctx.fillText(`Recorde: ${best}`,W/2,H*.34+99*scale);
-      ctx.fillStyle="#5a9f3a";ctx.font=`800 ${13*scale}px monospace`;ctx.fillText("TOQUE PARA REINICIAR",W/2,H*.34+128*scale);
-    }
-    if(state!=="over"&&state!=="ready"){ctx.font=`700 ${12*scale}px monospace`;ctx.textAlign="center";
-      ctx.fillStyle="#ffffff";ctx.fillText("TOQUE PARA VOAR",W/2,H-GROUND_H-17*scale);}
-
-  }
-  function loop(ts){if(!last)last=ts;const dt=Math.min((ts-last)/1000,.033);last=ts;update(dt);render(ts);raf=requestAnimationFrame(loop);}
-  cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
-})();
-</script>
-</body>
-</html>
+:root{--ink:#17283d;--cream:#fff2c9;--gold:#ffd45a;--panel:#243e5c;--line:#101f34}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#70c5ce}body{font-family:ui-monospace,Menlo,Consolas,monospace;touch-action:manipulation;user-select:none;color:var(--cream)}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;inset:0 0 auto;display:none;align-items:flex-start;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) 14px 0;pointer-events:none}
+.hud-pill{background:#182d48ed;border:3px solid #0e1c30;box-shadow:0 4px 0 #0e1c30;padding:8px 12px;font-weight:900;text-shadow:2px 2px #0006}
+#pause{pointer-events:auto;border:3px solid var(--line);background:var(--gold);color:var(--ink);font:900 20px monospace;width:44px;height:44px}
+#screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#14283a33,#14283a77)}
+.panel{width:min(100%,410px);max-height:92dvh;overflow:auto;background:var(--panel);border:4px solid var(--line);box-shadow:0 8px 0 #0d1b2c,inset 0 0 0 3px #54718a;padding:20px;text-align:center}
+.logo{font-size:clamp(30px,9vw,48px);line-height:1;color:var(--gold);font-weight:1000;letter-spacing:-3px;text-shadow:4px 4px #a94e36,-2px -2px #fff2c9;margin:8px 0}
+.subtitle{font-size:11px;letter-spacing:2px;color:#a9c9d9;margin:0 0 18px}.btn{display:block;width:100%;margin:9px 0;padding:13px 10px;border:3px solid var(--line);background:var(--gold);box-shadow:0 4px 0 #0e1c30;color:var(--ink);font:900 14px ui-monospace,monospace;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0e1c30}.btn.secondary{background:#9dd8d0}.btn.ghost{background:#d4e5ef}.row{display:flex;gap:9px}.row .btn{flex:1}.stats{display:flex;justify-content:center;gap:10px;margin:14px 0}.stat{background:#182d48;padding:9px 12px;border:2px solid #101f34;font-size:12px}
+h2{font-size:20px;color:var(--gold);margin:4px 0 14px}.small{font-size:11px;color:#c1d5df;line-height:1.5}.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:10px 0;border-bottom:1px solid #57718a;font-size:12px}
+.setting input[type=range]{width:45%;accent-color:var(--gold)}.setting input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}.setting select{max-width:48%;padding:6px;background:#182d48;color:white;border:1px solid #789}
+#skin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;text-align:left}.skin-card{background:#182d48;border:2px solid #0e1c30;padding:9px;min-width:0}
+.skin-card canvas{display:block;width:64px;height:64px;image-rendering:pixelated;margin:2px auto 7px}.skin-card strong{font-size:12px}.skin-card small{display:block;color:#b4cbd8;font-size:10px;margin:4px 0}.skin-card .btn{font-size:10px;padding:8px 3px;margin:6px 0 0}.rarity{color:#ffd45a;font-size:9px;text-transform:uppercase;letter-spacing:1px}
+#toast{position:fixed;top:18%;left:50%;transform:translateX(-50%);padding:8px 12px;background:#182d48;border:2px solid var(--gold);font-size:12px;display:none;pointer-events:none}
+[hidden]{display:none!important}
+</style></head><body>
+<canvas id="game" aria-label="Sky Hop, jogo de passarinho pixel art"></canvas>
+<div id="hud"><div class="hud-pill">★ <span id="score">0</span></div><div class="row" style="align-items:flex-start"><div class="hud-pill">🟡 <span id="coin-count">0</span></div><button id="pause" aria-label="Pausar">Ⅱ</button></div></div><div id="toast"></div>
+<div id="screen">
+<section class="panel" id="home"><div class="logo">SKY HOP</div><p class="subtitle">PIXEL BIRD ADVENTURE</p><div class="stats"><div class="stat">🏆 RECORD <b id="best">0</b></div><div class="stat">🟡 MOEDAS <b id="home-coins">0</b></div></div>
+<button class="btn" id="play">▶ JOGAR</button><div class="row"><button class="btn secondary" id="open-skins">✦ SKINS</button><button class="btn ghost" id="open-settings">⚙ CONFIG</button></div><p class="small">Toque ou pressione ESPAÇO para voar.<br>Desvie dos canos e junte moedas!</p></section>
+<section class="panel" id="settings" hidden><h2>⚙ CONFIGURAÇÕES</h2>
+<label class="setting">Volume geral <input id="master" type="range" min="0" max="1" step=".05"></label><label class="setting">Volume dos efeitos <input id="sfx" type="range" min="0" max="1" step=".05"></label>
+<label class="setting">Música <input id="music" type="checkbox"></label><label class="setting">Efeitos sonoros <input id="sounds" type="checkbox"></label><label class="setting">Vibração no celular <input id="vibration" type="checkbox"></label><label class="setting">Modo desempenho <input id="performance" type="checkbox"></label>
+<label class="setting">Idioma <select id="language"><option value="pt-BR">Português</option><option value="en">English</option></select></label><button class="btn" id="reset-settings">RESTAURAR PADRÃO</button><button class="btn secondary" id="settings-back">VOLTAR</button></section>
+<section class="panel" id="skins" hidden><h2>✦ GUARDA-ROUPA</h2><p class="small">Escolha seu companheiro de voo. Ganhe moedas passando pelos canos!</p><div class="stats"><div class="stat">🟡 SALDO: <b id="shop-coins">0</b></div></div><div id="skin-grid"></div><button class="btn secondary" id="skins-back">VOLTAR</button></section>
+<section class="panel" id="paused" hidden><h2>PAUSADO</h2><p class="small">Respire. O céu continua esperando.</p><button class="btn" id="resume">CONTINUAR</button><button class="btn secondary" id="pause-settings">CONFIGURAÇÕES</button><button class="btn ghost" id="pause-home">MENU PRINCIPAL</button></section>
+<section class="panel" id="gameover" hidden><h2>FIM DE JOGO</h2><div class="stats"><div class="stat">PONTOS <b id="final-score">0</b></div><div class="stat">MOEDAS +<b id="earned">0</b></div></div><p class="small" id="record-message">Boa tentativa!</p><button class="btn" id="retry">↻ JOGAR NOVAMENTE</button><button class="btn secondary" id="over-home">MENU PRINCIPAL</button></section>
+</div><script src="js/systems.js"></script><script src="js/game.js"></script></body></html>
