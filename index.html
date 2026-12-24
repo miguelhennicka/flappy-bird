@@ -24,14 +24,14 @@
   const ctx = canvas.getContext("2d", { alpha: false });
   // Real CC0 pixel-art sprites by MegaCrash, sourced from a public project
   // that credits the original asset author. Images are preloaded before play.
-  const assetBase = "https://raw.githubusercontent.com/luevano/flappybirdgodot/main/";
+  const assetBase = "./";
   const assets = {};
   const assetFiles = {
-    bird: "player/sprites/bird_1.png",
-    background: "background/sprites/background_1_bg.png",
-    foreground: "background/sprites/background_1_fg.png",
-    pipes: "world_tile_map/sprites/pipes.png",
-    ground: "world_tile_map/sprites/tiles.png"
+    bird: "assets/sprites/bird.png",
+    background: "assets/backgrounds/background.png",
+    foreground: "assets/backgrounds/foreground.png",
+    pipes: "assets/sprites/pipes.png",
+    ground: "assets/sprites/ground-tiles.png"
   };
   const assetPromises = Object.entries(assetFiles).map(([key,path]) => new Promise(resolve => {
     const img = new Image();
