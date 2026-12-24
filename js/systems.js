@@ -1,6 +1,6 @@
 (() => {
 "use strict";
-const defaults={master:.8,sfx:.75,music:true,sounds:true,vibration:true,performance:false,language:"pt-BR"};
+const defaults={master:.8,sfx:.75,music:true,sounds:true,vibration:true,performance:false};
 const skins=[
 {id:"classic",name:"Clássico",rarity:"Comum",cost:0,desc:"O passarinho original.",tint:"#ffd34d",type:"classic"},
 {id:"ghost",name:"Fantasma",rarity:"Raro",cost:35,desc:"Flutua entre as nuvens.",tint:"#b9f4ed",type:"ghost"},
