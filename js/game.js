@@ -46,7 +46,7 @@ function missionCard(m,period,p){
  const bar=document.createElement("progress");bar.max=m.goal;bar.value=progress;
  const reward=document.createElement("small");reward.textContent="Recompensa: "+m.coins+" moedas + "+m.xp+" XP";
  card.append(title,desc,bar,reward);
- if(done&&!claimed){const b=document.createElement("button");b.className="btn";b.textContent="RESGATAR RECOMPENSA";b.onclick=()=>{const result=P.claim(period,m.id);if(result.ok){renderProgress();showToast("+"+result.coins+" moedas • +"+result.xp+" XP");sound(980,.12,"sine");}else showToast("Missão indisponível");};card.append(b);}
+ if(done&&!claimed){const b=document.createElement("button");b.className="btn";b.textContent="RESGATAR RECOMPENSA";b.onclick=()=>{const result=P.claim(period,m.id);if(result.ok){profile=S.profile();profile.coins+=result.coins;S.saveProfile(profile);persist();renderProgress();showToast("+"+result.coins+" moedas • +"+result.xp+" XP");sound(980,.12,"sine");}else showToast("Missão indisponível");};card.append(b);}
  else {const status=document.createElement("small");status.textContent=claimed?"✓ RECOMPENSA RESGATADA":done?"CONCLUÍDA":"EM ANDAMENTO";card.append(status);}
  return card;
 }
