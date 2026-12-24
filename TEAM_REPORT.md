@@ -1,34 +1,43 @@
-# Team delivery report — SKY HOP
+# Relatório de equipe — SKY HOP 2.0
 
-The requested five-role studio workflow was followed as a staged review in this coding session. The environment did not expose five independent parallel coding agents, so no independent agents are being claimed.
+## Organização
 
-## 1. Project manager
-- Reviewed the existing repository and preserved the existing GitHub Pages deployment path.
-- Split the implementation into an app shell, systems module and gameplay module.
-- Coordinated the rendering order and integration sequence.
+A especificação define 15 funções. Neste ambiente não há 15 agentes independentes trabalhando em paralelo. As responsabilidades foram usadas como frentes de trabalho e revisão sequencial, sem alegar execução paralela inexistente.
 
-## 2. Game designer
-- Set a cohesive retro arcade direction: navy panels, warm cream/gold highlights and pixel-art previews.
-- Fixed the depth-order defect: sky and skyline are drawn first, then pipes, bird, and foreground ground tiles. The skyline can no longer cover the pipes.
-- Designed the settings and skin-shop screens.
+## Entregas por frente
 
-## 3. Gameplay programmer
-- Preserved tap/click and keyboard flight controls, gravity, pipe spawning, collision, score and best-score storage.
-- Added one saved coin per passed pipe.
-- Added mobile vibration feedback and lightweight score/flap particles.
+1. Gerente geral: auditoria do repositório, priorização e registro das limitações.
+2. Diretor de arte: paletas por bioma e redução da mistura de estilos.
+3. Artista de personagens: dois personagens originais com silhuetas diferentes.
+4. Artista de cenários: ilha flutuante original e definição dos dez ambientes.
+5. Artista de animação: inclinação e oscilação de voo; spritesheets dedicados seguem pendentes.
+6. Programador principal: separação da lógica de biomas em js/biomes.js.
+7. Programador de gameplay: preservação de física, colisões, pontuação, moedas, pausa e controles.
+8. Câmera/renderização: enquadramento mobile ampliado e ordem de desenho em camadas.
+9. Programador de cenários: progressão por dez biomas em intervalos de dez pontos.
+10. Programador de skins: substituição da recoloração do mesmo sprite por dois arquivos distintos.
+11. Designer de interface: HUD com identificação do bioma e loja com imagens dos personagens.
+12. Programador de sistemas: migração do perfil e salvamento de XP, nível, moedas, partidas e recordes por bioma.
+13. Designer de áudio: sons existentes preservados; trilhas exclusivas por bioma pendentes.
+14. QA: revisão estática da ordem de renderização, fluxos principais e persistência.
+15. Revisor final: documentação das limitações e distinção entre revisão estática e testes reais.
 
-## 4. UI and systems programmer
-- Added persistent settings: master volume, effects volume, music, sound effects, vibration and performance mode.
-- Added 10 skins, each with its own pixel-art accessory treatment, rarity, description and coin price.
-- Added purchase validation, ownership persistence and equipped-skin persistence.
-- Added pause, settings, wardrobe and game-over flows.
+## Pesquisa de assets
 
-## 5. Reviewer / QA
-- Added JavaScript syntax checks to the GitHub Pages workflow.
-- Reviewed first-load initialization, saved profile defaults, skin purchase checks and the rendering order.
-- Deployment status and runtime behavior must be checked from the latest Actions run and the published site; a green syntax/deploy workflow is not a substitute for a full hands-on mobile playtest.
+Foram pesquisados pacotes CC0 de Kenney e OpenGameArt. Candidatos e licenças estão em ASSET_CREDITS.md. Nesta etapa foram adicionados três PNGs originais gerados para o projeto; não foram incorporados arquivos de terceiros adicionais.
 
-## Known limits
-- The language selector was intentionally omitted rather than exposing a nonfunctional control.
-- Performance mode currently reduces particle effects; it does not change the canvas resolution or physics.
-- Skin sprites are composed from the base bird sprite with distinct pixel-art accessories in the systems module; separate external sprite sheets for all ten skins were not available in the current asset pack.
+## Status
+
+- [x] Dois personagens originais diferentes no repositório.
+- [x] Dez biomas por pontuação.
+- [x] Cenário desenhado antes dos obstáculos.
+- [x] Ilha flutuante como asset de cenário.
+- [x] Ajuste de escala/enquadramento mobile.
+- [x] Persistência ampliada.
+- [ ] Vinte personagens com animações individuais.
+- [ ] Dez biomas com tilesets externos exclusivos e trilhas próprias.
+- [ ] Animações de voo em spritesheets para cada personagem.
+- [ ] Teste manual em aparelhos físicos.
+- [ ] Auditoria visual completa em diferentes proporções e densidades.
+
+Este relatório distingue o que está no código do que ainda é planejamento.
