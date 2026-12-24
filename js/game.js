@@ -8,7 +8,7 @@ let W=360,H=640,dpr=1,scale=1,last=0,state="menu",score=0,best=0,earned=0,bird,p
 try{best=Number(localStorage.getItem("flappy_best")||0)||0}catch(_){}
 const GROUND=82;
 function resize(){dpr=Math.min(devicePixelRatio||1,2);const r=canvas.getBoundingClientRect();W=Math.max(280,r.width);H=Math.max(420,r.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);scale=Math.min(W/360,H/640)}
-addEventListener("resize",resize,{passive:true});resize();
+addEventListener("resize",resize,{passive:true});resize();bird={x:W*.28,y:H*.43,vy:0,rot:0,r:13*scale};
 function refreshSkin(){if(ready){const sk=S.skins.find(x=>x.id===profile.equipped)||S.skins[0];sheet=S.spriteSheet(img.bird,sk)}}
 function persist(){S.saveProfile(profile);$("coin-count").textContent=profile.coins;$("home-coins").textContent=profile.coins;$("shop-coins").textContent=profile.coins}
 function panel(id){for(const p of document.querySelectorAll("#screen .panel"))p.hidden=p.id!==id;$("screen").hidden=id==="none";$("hud").style.display="none"}
