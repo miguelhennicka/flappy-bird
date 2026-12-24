@@ -41,3 +41,19 @@ Foram pesquisados pacotes CC0 de Kenney e OpenGameArt. Candidatos e licenças es
 - [ ] Auditoria visual completa em diferentes proporções e densidades.
 
 Este relatório distingue o que está no código do que ainda é planejamento.
+
+
+## SKY HOP 3.0 — atualização de progressão (23/12/2026)
+
+### Funções executadas nesta etapa
+- Coordenação: auditoria do estado existente e separação explícita entre entrega funcional e pendências artísticas.
+- Sistemas/game design: implementação de três missões diárias e três semanais com objetivos, progresso e resgate.
+- Progressão: dez patentes baseadas em XP, com histórico de patentes alcançadas.
+- Interface: telas de missões, perfil e ranking local.
+- QA: workflow passou a validar sintaxe de js/progression.js.
+
+### Limitações honestas
+- Não foram usados agentes paralelos independentes; as responsabilidades foram executadas sequencialmente.
+- Ranking é local e não global/online.
+- Spritesheets animados não foram produzidos: a ferramenta de arte conectada está sem créditos. Personagens continuam sem animação frame a frame e permanecem pendentes.
+- Não foi possível executar testes manuais em aparelhos físicos nesta etapa.
