@@ -32,3 +32,14 @@
 - Adicionado bônus diário resgatável com sequência de login e recompensa progressiva de moedas + XP.
 - Adicionadas moedas bônus colecionáveis dentro dos vãos dos obstáculos; coleta dá feedback visual, sonoro e vibração opcional.
 - Atualizados os créditos com três recursos CC0 encontrados e links diretos para suas páginas originais. Eles ainda não foram incorporados como arquivos binários.
+
+
+## SKY HOP 3.1.0 — auditoria inicial, versão visível e qualidade
+
+- Adicionada uma fonte única de versão em `js/version.js`.
+- A versão `SKY HOP v3.1.0` agora aparece discretamente no canto inferior direito em telas mobile e desktop.
+- Iniciada a auditoria técnica dos sistemas de gameplay, interface e publicação.
+- Diagnóstico: o jogo atual é um arcade estilo Flappy Bird; não há sistema de inimigos com IA. A geração de obstáculos é procedural/aleatória, não uma IA que persegue ou toma decisões.
+- A HUD existente apresenta pontuação, bioma, moedas e pausa. Não há barra de vida, habilidades ou indicadores de combate porque essas mecânicas não existem nesta versão.
+- A validação JavaScript da execução anterior passou, mas a publicação falhou na etapa Deploy por não encontrar o artefato Pages após o upload. A causa aparenta estar na consulta do artefato do GitHub Actions; não foi confirmada como erro do código do jogo.
+- Testes manuais em navegador e dispositivos físicos ainda pendentes.
