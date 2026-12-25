@@ -6,7 +6,7 @@ const $ = id => document.getElementById(id);
 const root = $("game");
 const assetLoader = new GLTFLoader();
 const ASSET_ROOT = "https://raw.githubusercontent.com/";
-const ASSETS = {
+const ASSETS = {\n floor: ASSET_ROOT+"KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/main/addons/kaykit_dungeon_remastered/Assets/gltf/floor_dirt_large_rocky.gltf.glb",
  wizard: ASSET_ROOT+"Vuena/free-low-poly-characters-cc0/main/GLB/blocky_05_wizard.glb",
  zombie: ASSET_ROOT+"Vuena/free-low-poly-characters-cc0/main/GLB/blocky_09_zombie.glb",
  knight: ASSET_ROOT+"Vuena/free-low-poly-characters-cc0/main/GLB/blocky_03_knight.glb",
