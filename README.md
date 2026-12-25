@@ -28,8 +28,8 @@ Ação roguelite 3D em terceira pessoa, executada diretamente no navegador com T
 ## Sistemas implementados no primeiro marco
 
 - Cena 3D em tempo real com Three.js.
-- Cenário original procedural: ruínas, portal, iluminação, neblina e sombras.
-- Mago 3D construído com geometria low-poly.
+- Cenário com modelos 3D externos CC0 da KayKit Dungeon Remastered, além de portal, iluminação, neblina e sombras.
+- Mago, zumbi e cavaleiro em modelos GLB rigados, com animações importadas (Vuena CC0).
 - Inimigos com perseguição e ataque corpo a corpo.
 - Sentinela chefe com barra de vida.
 - Projéteis, magia de área, esquiva e efeitos de partículas.
@@ -53,7 +53,7 @@ Versão inicial jogável / vertical slice em desenvolvimento. O conteúdo atual 
 
 ## Desenvolvimento
 
-O jogo usa geometria procedural original neste primeiro marco, sem baixar modelos de terceiros. Isso evita assets sem licença verificada na primeira entrega. Three.js é distribuído sob licença MIT.
+Personagens e objetos de cenário usam modelos GLB reais de bibliotecas externas CC0, carregados com GLTFLoader. Consulte ASSET_CREDITS.md para autores, licenças e fontes. Three.js é distribuído sob licença MIT.
 
 Os arquivos antigos de SKY HOP foram preservados em `js/` e `assets/` como legado e não são carregados pela nova página.
 
