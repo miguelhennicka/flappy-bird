@@ -11,10 +11,10 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b18;color:#eef2ff;font-family:Inter,system-ui,Arial,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}#game{position:fixed;inset:0}
 #vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,#03061199 100%);z-index:2}
 #brand{position:fixed;left:18px;top:14px;z-index:4;font-size:11px;letter-spacing:3px;color:#b9c9df;text-shadow:0 2px 8px #000}
-#version{position:fixed;right:10px;bottom:8px;z-index:9;font-size:10px;color:#9aabc5;background:#0b1224b8;padding:5px 8px;border:1px solid #ffffff22;border-radius:6px}
+#fullscreenBtn{position:fixed;right:14px;top:12px;z-index:12;border:1px solid #d6c18b99;background:#101a30eF;color:#f6e7c2;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:800;letter-spacing:.4px;box-shadow:0 5px 18px #0006;touch-action:manipulation}#fullscreenBtn:active{transform:scale(.97)}#version{position:fixed;right:10px;bottom:8px;z-index:9;font-size:10px;color:#9aabc5;background:#0b1224b8;padding:5px 8px;border:1px solid #ffffff22;border-radius:6px}
 #hud{position:fixed;inset:0;z-index:4;pointer-events:none;display:none;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right))}
 .hudbox{background:#091225bb;border:1px solid #a7c5e44a;backdrop-filter:blur(10px);border-radius:10px;padding:9px 12px;min-width:130px;box-shadow:0 8px 30px #0004}
-.hudtop{display:flex;justify-content:space-between;align-items:flex-start;width:100%}.bar{height:8px;background:#ffffff22;border-radius:20px;overflow:hidden;margin-top:5px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#40d6c7,#b7ffe9);width:100%;transition:width .15s}
+.hudtop{display:flex;justify-content:space-between;align-items:flex-start;width:100%;padding-right:112px}.bar{height:8px;background:#ffffff22;border-radius:20px;overflow:hidden;margin-top:5px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#40d6c7,#b7ffe9);width:100%;transition:width .15s}
 #bossbar{position:absolute;top:14%;left:50%;transform:translateX(-50%);width:min(44vw,420px);text-align:center;display:none}
 #bossbar .bar>i{background:linear-gradient(90deg,#a34cff,#ff6d9c)}
 #pauseBtn{pointer-events:auto;border:1px solid #ffffff44;background:#101a30dd;color:white;border-radius:9px;padding:10px 14px;font-weight:800}
@@ -28,13 +28,13 @@ button{font:inherit;cursor:pointer}.btn{width:100%;padding:13px 16px;border-radi
 #cutscene{position:fixed;inset:0;z-index:7;display:none;align-items:end;padding:8vh 8vw;background:linear-gradient(transparent 35%,#02040ddd)}#dialogue{max-width:720px;font-size:clamp(14px,2vw,20px);line-height:1.6;text-shadow:0 2px 5px black}#speaker{color:var(--gold);font-size:11px;letter-spacing:3px;font-weight:900;margin-bottom:8px}#skip{position:absolute;right:20px;top:20px;background:#101a30cc;border:1px solid #fff5;color:#fff;border-radius:8px;padding:9px 13px}
 #portrait{position:fixed;inset:0;z-index:10;background:#050814;display:none;place-items:center;text-align:center;padding:30px}.portrait-inner{max-width:300px}.portrait-inner strong{display:block;color:var(--gold);font-size:20px;margin-bottom:10px}
 @media(orientation:portrait) and (max-width:900px){#portrait{display:grid}}
-@media(max-width:600px){#brand{font-size:9px;letter-spacing:2px}.hudbox{min-width:105px;padding:7px 9px;font-size:11px}.stick{width:112px;height:112px;left:14px;bottom:16px}.stick:after{left:32px;top:32px}.actions{right:12px;bottom:16px;gap:7px}.action{width:58px;height:58px;font-size:9px}.action.big{width:70px;height:70px}#bossbar{top:12%;width:58vw}}
+@media(max-width:600px){#fullscreenBtn{top:10px;right:10px;padding:8px 10px;font-size:10px}.hudtop{padding-right:100px}#brand{font-size:9px;letter-spacing:2px}.hudbox{min-width:105px;padding:7px 9px;font-size:11px}.stick{width:112px;height:112px;left:14px;bottom:16px}.stick:after{left:32px;top:32px}.actions{right:12px;bottom:16px;gap:7px}.action{width:58px;height:58px;font-size:9px}.action.big{width:70px;height:70px}#bossbar{top:12%;width:58vw}}
 [hidden]{display:none!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js"}}</script>
 </head>
 <body>
-<div id="game"></div><div id="vignette"></div><div id="brand">TITAN STUDIOS PRESENTS</div><div id="version">ABYSSFALL v0.1.0 • WEB</div>
+<div id="game"></div><div id="vignette"></div><div id="brand">TITAN STUDIOS PRESENTS</div><button id="fullscreenBtn" type="button" aria-label="Ativar tela cheia">⛶ TELA CHEIA</button><div id="version">ABYSSFALL v0.1.0 • WEB</div>
 <div id="hud"><div class="hudtop"><div class="hudbox"><b id="heroName">THE WANDERER</b><div style="font-size:11px;margin-top:5px">VIDA <span id="hpText">100</span>/100</div><div class="bar"><i id="hpFill"></i></div><div style="font-size:11px;margin-top:7px">VOID ENERGY <span id="manaText">100</span></div><div class="bar"><i id="manaFill" style="background:linear-gradient(90deg,#8267ff,#c5a6ff)"></i></div></div><div class="hudbox" style="text-align:right"><div>REGIÃO I · RUÍNAS DO VÉU</div><b id="waveText" style="font-size:20px;color:#f4cf78">WAVE 1</b><div style="font-size:11px;color:#9eb1cc">ELIMINAÇÕES: <span id="kills">0</span></div></div><button id="pauseBtn">Ⅱ</button></div><div id="bossbar"><b>THE HOLLOW SENTINEL</b><div class="bar"><i id="bossFill" style="width:100%"></i></div></div></div>
 <div id="mobile"><div class="stick" id="stick"></div><div class="actions"><button class="action" id="dash">ESQUIVA</button><button class="action" id="spell">MAGIA</button><button class="action big" id="attack">ATACAR</button></div></div>
 <div id="toast"></div>
