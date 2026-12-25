@@ -26,3 +26,10 @@
 - Bird, background, foreground, pipes e ground tiles: **MegaCrash** — [Flappy Bird Assets](https://megacrash.itch.io/flappy-bird-assets).
 - Licença: **CC0 1.0 Universal**. Atribuição não obrigatória; crédito incluído como cortesia.
 - Os PNGs desta pasta foram obtidos do projeto público [luevano/flappybirdgodot](https://github.com/luevano/flappybirdgodot), cujo README atribui a arte original a MegaCrash.
+
+
+## ABYSSFALL: ECHOES OF THE VOID
+
+- **Three.js 0.164.1** — biblioteca de renderização 3D carregada via jsDelivr CDN. Licença MIT: https://github.com/mrdoob/three.js/blob/dev/LICENSE
+- **Modelos, cenário e efeitos do vertical slice** — geometria procedural criada no próprio projeto; não utiliza modelos externos nesta versão.
+- **Áudio** — efeitos sonoros sintetizados pela Web Audio API; não há gravações ou músicas de terceiros nesta versão.
