@@ -20,6 +20,7 @@ const assetPromises = new Map();
 function getAsset(key){if(!assetPromises.has(key))assetPromises.set(key,assetLoader.loadAsync(ASSETS[key]));return assetPromises.get(key);}
 function addAnimatedAsset(parent,key,scale=1){return getAsset(key).then(gltf=>{const model=cloneSkinned(gltf.scene);model.scale.setScalar(scale);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});parent.add(model);const mixer=new THREE.AnimationMixer(model);const actions={};for(const clip of gltf.animations){const name=clip.name.toLowerCase();actions[name]=mixer.clipAction(clip);}const play=(name)=>{const action=actions[name]||actions[name==="run"?"walk":"idle"]||Object.values(actions)[0];if(!action)return;if(model.userData.action===action)return;Object.values(actions).forEach(a=>a.fadeOut(.16));action.reset().fadeIn(.16).play();model.userData.action=action;};play("idle");return {model,mixer,actions,play};}).catch(err=>{console.warn("Asset 3D não carregado:",key,err);return null;});}
 function addDungeonProp(key,x,z,scale=1,rotation=0){getAsset(key).then(gltf=>{const model=gltf.scene.clone(true);model.position.set(x,0,z);model.rotation.y=rotation;model.scale.setScalar(scale);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(model);});}
+function addFloorTile(x,z){getAsset("floor").then(gltf=>{floor.visible=false;const tile=gltf.scene.clone(true);tile.position.set(x,0,z);tile.scale.setScalar(1.35);scene.add(tile);});}
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x090d1c);
@@ -52,7 +53,8 @@ function cylinder(parent,x,y,z,rt,rb,h,material,seg=12){const m=new THREE.Mesh(n
 // Real CC0 dungeon assets: KayKit Dungeon Remastered.
 grid.visible=false;
 floor.material.color.setHex(0x292536);
-for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)addDungeonProp("column",x*5.2,z*5.2,1.65,((x+z)%2)*Math.PI/2);
+for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++)addFloorTile(x*4.1,z*4.1);
+for(let i=-2;i<=2;i++){addDungeonProp("column",i*5.5,-13,1.55,0);addDungeonProp("column",i*5.5,13,1.55,0);addDungeonProp("column",-13,i*5.5,1.55,0);addDungeonProp("column",13,i*5.5,1.55,0);}
 for(let i=0;i<10;i++){const a=i/10*Math.PI*2;addDungeonProp("barrel",Math.cos(a)*10,Math.sin(a)*10,.9,a);}
 addDungeonProp("chest",5,5,.9,.4);addDungeonProp("chest",-6,-4,.8,-.5);
 for(let i=0;i<8;i++)addDungeonProp("torch",-10+i*2.8,-11,.9,0);
@@ -80,7 +82,7 @@ let playerRig=null;
 body.visible=false;
 addAnimatedAsset(player,"wizard",1.05).then(rig=>{if(!rig){body.visible=true;return;}playerRig=rig;rig.model.position.y=0;rig.play("idle");});
 
-const state={mode:"menu",hp:100,mana:100,kills:0,essence:0,level:1,wave:1,best:0,runEssence:0,attackCd:0,spellCd:0,dashCd:0,invuln:0,elapsed:0,cutscene:false,upgradePending:false};
+const state={mode:"menu",hp:100,mana:100,kills:0,essence:0,level:1,wave:1,best:0,runEssence:0,attackCd:0,spellCd:0,dashCd:0,invuln:0,attackAnim:0,elapsed:0,cutscene:false,upgradePending:false};
 let saved={essence:0,level:1,best:0,upgrades:[]};try{saved={...saved,...JSON.parse(localStorage.getItem("abyssfall_save")||"{}")}}catch{}
 state.essence=saved.essence||0;state.level=saved.level||1;state.best=saved.best||0;
 function save(){try{localStorage.setItem("abyssfall_save",JSON.stringify({essence:state.essence,level:state.level,best:state.best,upgrades:saved.upgrades||[]}))}catch{}$("essence").textContent=state.essence;$("level").textContent=state.level;$("best").textContent=state.best}
@@ -106,7 +108,7 @@ function spawnWave(){
 function burst(pos,color=0x8a55ff,n=12){for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.045+Math.random()*.05,6,6),new THREE.MeshBasicMaterial({color,transparent:true}));m.position.copy(pos);scene.add(m);particles.push({m,v:new THREE.Vector3((Math.random()-.5)*4,Math.random()*3,(Math.random()-.5)*4),life:.55+Math.random()*.4});}}
 function projectile(from,target,kind="magic",damage=28){const mesh=new THREE.Mesh(new THREE.SphereGeometry(kind==="spell"?.25:.14,12,10),kind==="spell"?violet:cyan);mesh.position.copy(from);scene.add(mesh);shots.push({mesh,target,kind,damage,speed:kind==="spell"?13:18});}
 function nearestEnemy(){let best=null,d=Infinity;for(const e of enemies){const n=e.g.position.distanceTo(player.position);if(n<d){d=n;best=e}}return best}
-function attack(){if(state.mode!=="playing"||state.attackCd>0)return;const e=nearestEnemy();if(!e)return;state.attackCd=.32;staff.rotation.x=-.35;projectile(player.position.clone().add(new THREE.Vector3(.5,1.6,0)),e,"magic",28+(state.level-1)*3);sound(620,.06)}
+function attack(){if(state.mode!=="playing"||state.attackCd>0)return;const e=nearestEnemy();if(!e)return;state.attackCd=.32;state.attackAnim=.42;playerRig?.play("punch");staff.rotation.x=-.35;projectile(player.position.clone().add(new THREE.Vector3(.5,1.6,0)),e,"magic",28+(state.level-1)*3);sound(620,.06)}
 function castSpell(){if(state.mode!=="playing"||state.spellCd>0||state.mana<30)return;state.spellCd=3.8;state.mana-=30;burst(player.position.clone().add(new THREE.Vector3(0,1,0)),0x8d4dff,34);for(const e of enemies){if(e.g.position.distanceTo(player.position)<5.2)e.hp-=85+(state.level-1)*8;}sound(180,.25);toast("EXPLOSÃO DO VOID");}
 function dash(){if(state.mode!=="playing"||state.dashCd>0)return;state.dashCd=2.4;state.invuln=.45;const dir=new THREE.Vector3(move.x,0,move.y);if(dir.length()<.1)dir.set(0,0,-1);dir.normalize();player.position.addScaledVector(dir,3.2);burst(player.position.clone(),0x65dfea,16);}
 function damagePlayer(n){if(state.invuln>0)return;state.hp-=n;state.invuln=.65;burst(player.position.clone().add(new THREE.Vector3(0,1,0)),0xff668c,9);if(state.hp<=0)gameOver();}
@@ -134,8 +136,10 @@ function tick(){
  if(state.mode==="playing"){
   state.elapsed+=dt;state.attackCd=Math.max(0,state.attackCd-dt);state.spellCd=Math.max(0,state.spellCd-dt);state.dashCd=Math.max(0,state.dashCd-dt);state.invuln=Math.max(0,state.invuln-dt);state.mana=Math.min(100,state.mana+5*dt);
   let x=move.x+(keys.KeyD?1:0)-(keys.KeyA?1:0),z=move.y+(keys.KeyS?1:0)-(keys.KeyW?1:0);const dir=new THREE.Vector3(x,0,z);if(dir.length()>1)dir.normalize();player.position.addScaledVector(dir,5.2*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-11,11);player.position.z=THREE.MathUtils.clamp(player.position.z,-10,11);
-  if(dir.length()>.08){player.rotation.y=Math.atan2(dir.x,dir.z);body.position.y=Math.sin(anim*11)*.045;footL.rotation.x=Math.sin(anim*11)*.35;footR.rotation.x=-footL.rotation.x;}else{body.position.y=Math.sin(anim*2)*.025;}
-  if(state.invuln>0)body.visible=Math.floor(anim*18)%2===0;else body.visible=true;
+  state.attackAnim=Math.max(0,state.attackAnim-dt);
+  if(dir.length()>.08){player.rotation.y=Math.atan2(dir.x,dir.z);body.position.y=Math.sin(anim*11)*.045;footL.rotation.x=Math.sin(anim*11)*.35;footR.rotation.x=-footL.rotation.x;if(state.attackAnim<=0)playerRig?.play("run");}else{body.position.y=Math.sin(anim*2)*.025;if(state.attackAnim<=0)playerRig?.play("idle");}
+  if(state.invuln>0){if(playerRig)playerRig.model.visible=Math.floor(anim*18)%2===0;}else if(playerRig)playerRig.model.visible=true;
+  if(playerRig)playerRig.mixer.update(dt);
   staff.rotation.z=Math.sin(anim*4)*.05;
   for(const e of enemies){const v=player.position.clone().sub(e.g.position);v.y=0;const d=v.length();e.attack-=dt;if(d>1.5){v.normalize();e.g.position.addScaledVector(v,e.speed*dt);e.g.rotation.y=Math.atan2(v.x,v.z);e.rig?.play("run");}else if(e.attack<=0){damagePlayer(e.damage);e.attack=e.boss?1.15:1.4;e.rig?.play("punch");}else e.rig?.play("idle");if(e.rig)e.rig.mixer.update(dt);e.g.position.y=Math.sin(anim*4+e.g.position.x)*.025;if(e.boss){$("bossFill").style.width=(Math.max(0,e.hp/e.maxHp)*100)+"%";}}
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.hp<=0){burst(e.g.position.clone().add(new THREE.Vector3(0,1,0)),e.boss?0xb35cff:0x65d9c5,e.boss?48:14);scene.remove(e.g);enemies.splice(i,1);state.kills++;state.runEssence+=e.boss?35:3;state.essence+=e.boss?35:3;if(e.boss){$("bossbar").style.display="none";state.wave=Math.max(state.wave,3);}updateHud();save();}}
