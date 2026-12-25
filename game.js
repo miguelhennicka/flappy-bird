@@ -130,6 +130,29 @@ $("start").onclick=start;$("again").onclick=start;$("resume").onclick=()=>{state
 $("upgrades").onclick=()=>chooseUpgrade();$("upgradeClose").onclick=()=>{state.mode="menu";showPanel("home")};$("settings").onclick=()=>showPanel("settingsPanel");$("pauseSettings").onclick=()=>showPanel("settingsPanel");$("settingsClose").onclick=()=>{showPanel(state.mode==="paused"?"pausePanel":"home")};$("volume").oninput=e=>{masterVolume=Number(e.target.value)};
 let masterVolume=.35, audioCtx;function sound(freq,dur){if(masterVolume<=0)return;try{audioCtx||=new AudioContext();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;g.gain.value=.035*masterVolume;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.stop(audioCtx.currentTime+dur)}catch{}}
 
+const fullscreenButton=$("fullscreenBtn");
+function syncFullscreenButton(){
+ const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
+ fullscreenButton.textContent=active?"⛶ SAIR DA TELA CHEIA":"⛶ TELA CHEIA";
+ fullscreenButton.setAttribute("aria-label",active?"Sair da tela cheia":"Ativar tela cheia");
+}
+fullscreenButton.addEventListener("click",async()=>{
+ try{
+  const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  if(active){
+   if(document.exitFullscreen)await document.exitFullscreen();
+   else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+  }else{
+   const target=document.documentElement;
+   if(target.requestFullscreen)await target.requestFullscreen();
+   else if(target.webkitRequestFullscreen)target.webkitRequestFullscreen();
+   else toast("Seu navegador não permite tela cheia. Use a opção Tela cheia do menu do navegador.");
+  }
+ }catch(err){console.warn("Tela cheia indisponível:",err);toast("Não foi possível ativar a tela cheia neste navegador.");}
+ syncFullscreenButton();
+});
+document.addEventListener("fullscreenchange",syncFullscreenButton);
+document.addEventListener("webkitfullscreenchange",syncFullscreenButton);
 const clock=new THREE.Clock();let anim=0;
 function tick(){
  requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);anim+=dt;
