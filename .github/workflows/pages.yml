@@ -30,7 +30,7 @@ jobs:
           node --check js/version.js
           node --check js/biomes.js
           node --check js/characters.js
-          node --check js/game.js
+          node --check js/game.js\n          node --check --input-type=module < game.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
