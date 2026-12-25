@@ -1,7 +1,26 @@
 import * as THREE from "three";
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/loaders/GLTFLoader.js";
+import { clone as cloneSkinned } from "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/utils/SkeletonUtils.js";
 
 const $ = id => document.getElementById(id);
 const root = $("game");
+const assetLoader = new GLTFLoader();
+const ASSET_ROOT = "https://raw.githubusercontent.com/";
+const ASSETS = {
+ wizard: ASSET_ROOT+"Vuena/free-low-poly-characters-cc0/main/GLB/blocky_05_wizard.glb",
+ zombie: ASSET_ROOT+"Vuena/free-low-poly-characters-cc0/main/GLB/blocky_09_zombie.glb",
+ knight: ASSET_ROOT+"Vuena/free-low-poly-characters-cc0/main/GLB/blocky_03_knight.glb",
+ column: ASSET_ROOT+"KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/main/addons/kaykit_dungeon_remastered/Assets/gltf/column.gltf.glb",
+ barrel: ASSET_ROOT+"KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/main/addons/kaykit_dungeon_remastered/Assets/gltf/barrel_large.gltf.glb",
+ chest: ASSET_ROOT+"KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/main/addons/kaykit_dungeon_remastered/Assets/gltf/chest_gold.glb",
+ torch: ASSET_ROOT+"KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/main/addons/kaykit_dungeon_remastered/Assets/gltf/candle_lit.gltf.glb",
+ banner: ASSET_ROOT+"KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/main/addons/kaykit_dungeon_remastered/Assets/gltf/banner_blue.gltf.glb"
+};
+const assetPromises = new Map();
+function getAsset(key){if(!assetPromises.has(key))assetPromises.set(key,assetLoader.loadAsync(ASSETS[key]));return assetPromises.get(key);}
+function addAnimatedAsset(parent,key,scale=1){return getAsset(key).then(gltf=>{const model=cloneSkinned(gltf.scene);model.scale.setScalar(scale);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});parent.add(model);const mixer=new THREE.AnimationMixer(model);const actions={};for(const clip of gltf.animations){const name=clip.name.toLowerCase();actions[name]=mixer.clipAction(clip);}const play=(name)=>{const action=actions[name]||actions[name==="run"?"walk":"idle"]||Object.values(actions)[0];if(!action)return;if(model.userData.action===action)return;Object.values(actions).forEach(a=>a.fadeOut(.16));action.reset().fadeIn(.16).play();model.userData.action=action;};play("idle");return {model,mixer,actions,play};}).catch(err=>{console.warn("Asset 3D não carregado:",key,err);return null;});}
+function addDungeonProp(key,x,z,scale=1,rotation=0){getAsset(key).then(gltf=>{const model=gltf.scene.clone(true);model.position.set(x,0,z);model.rotation.y=rotation;model.scale.setScalar(scale);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(model);});}
+
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x090d1c);
 scene.fog = new THREE.FogExp2(0x10162a, 0.027);
@@ -30,14 +49,14 @@ function box(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.Bo
 function sphere(parent,x,y,z,r,material,scale=[1,1,1]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);m.position.set(x,y,z);m.scale.set(...scale);m.castShadow=true;parent.add(m);return m}
 function cylinder(parent,x,y,z,rt,rb,h,material,seg=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
 
-// Modular low-poly ruins built from original primitives.
-for(let i=0;i<18;i++){
- const a=i/18*Math.PI*2, r=13.5+Math.sin(i*7)*1.2, x=Math.cos(a)*r,z=Math.sin(a)*r;
- const h=2.3+(i%4)*.55; const pillar=box(scene,x,h/2,z,1.05,h,1.05,i%3?stone:stone2);pillar.rotation.y=a;
- if(i%2===0){const cap=box(scene,x,h+.12,z,1.45,.3,1.45,gold);cap.rotation.y=a;}
-}
-for(let i=0;i<28;i++){const x=(Math.random()-.5)*26,z=(Math.random()-.5)*26;if(Math.hypot(x,z)<5)continue;const rock=sphere(scene,x,.3,z,.5+Math.random()*.6,i%3?stone:stone2,[1.3,.7,1]);rock.rotation.set(Math.random(),Math.random(),Math.random());}
-for(let i=0;i<7;i++){const x=-10+i*3.2;const pillar=box(scene,x,2,-11,1,4+(i%2),1,stone);box(scene,x,4.2+(i%2),-11,1.5,.3,1.5,gold);}
+// Real CC0 dungeon assets: KayKit Dungeon Remastered.
+grid.visible=false;
+floor.material.color.setHex(0x292536);
+for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)addDungeonProp("column",x*5.2,z*5.2,1.65,((x+z)%2)*Math.PI/2);
+for(let i=0;i<10;i++){const a=i/10*Math.PI*2;addDungeonProp("barrel",Math.cos(a)*10,Math.sin(a)*10,.9,a);}
+addDungeonProp("chest",5,5,.9,.4);addDungeonProp("chest",-6,-4,.8,-.5);
+for(let i=0;i<8;i++)addDungeonProp("torch",-10+i*2.8,-11,.9,0);
+for(let i=0;i<5;i++)addDungeonProp("banner",-11+i*5.5,-12,1.1,0);
 const portal=new THREE.Group();portal.position.set(0,0,-12.4);scene.add(portal);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(2.1,.16,10,48),gold);ring.position.y=2.4;portal.add(ring);
 const gate=new THREE.Mesh(new THREE.CircleGeometry(1.92,32),new THREE.MeshBasicMaterial({color:0x30105e,transparent:true,opacity:.72,side:THREE.DoubleSide}));gate.position.set(0,2.4,-.06);portal.add(gate);
@@ -57,6 +76,9 @@ cylinder(staff,0,.7,0,.055,.075,1.5,gold,8);sphere(staff,0,1.52,0,.19,cyan);
 const staffLight=new THREE.PointLight(0x4feaff,2,4);staffLight.position.set(0,1.5,0);staff.add(staffLight);
 const footL=box(body,-.2,.1,.06,.22,.2,.34,dark),footR=box(body,.2,.1,.06,.22,.2,.34,dark);
 player.position.set(0,0,4);
+let playerRig=null;
+body.visible=false;
+addAnimatedAsset(player,"wizard",1.05).then(rig=>{if(!rig){body.visible=true;return;}playerRig=rig;rig.model.position.y=0;rig.play("idle");});
 
 const state={mode:"menu",hp:100,mana:100,kills:0,essence:0,level:1,wave:1,best:0,runEssence:0,attackCd:0,spellCd:0,dashCd:0,invuln:0,elapsed:0,cutscene:false,upgradePending:false};
 let saved={essence:0,level:1,best:0,upgrades:[]};try{saved={...saved,...JSON.parse(localStorage.getItem("abyssfall_save")||"{}")}}catch{}
@@ -115,7 +137,7 @@ function tick(){
   if(dir.length()>.08){player.rotation.y=Math.atan2(dir.x,dir.z);body.position.y=Math.sin(anim*11)*.045;footL.rotation.x=Math.sin(anim*11)*.35;footR.rotation.x=-footL.rotation.x;}else{body.position.y=Math.sin(anim*2)*.025;}
   if(state.invuln>0)body.visible=Math.floor(anim*18)%2===0;else body.visible=true;
   staff.rotation.z=Math.sin(anim*4)*.05;
-  for(const e of enemies){const v=player.position.clone().sub(e.g.position);v.y=0;const d=v.length();e.attack-=dt;if(d>1.5){v.normalize();e.g.position.addScaledVector(v,e.speed*dt);e.g.rotation.y=Math.atan2(v.x,v.z);}else if(e.attack<=0){damagePlayer(e.damage);e.attack=e.boss?1.15:1.4;}e.g.position.y=Math.sin(anim*4+e.g.position.x)*.08;if(e.boss){$("bossFill").style.width=(Math.max(0,e.hp/e.maxHp)*100)+"%";}}
+  for(const e of enemies){const v=player.position.clone().sub(e.g.position);v.y=0;const d=v.length();e.attack-=dt;if(d>1.5){v.normalize();e.g.position.addScaledVector(v,e.speed*dt);e.g.rotation.y=Math.atan2(v.x,v.z);e.rig?.play("run");}else if(e.attack<=0){damagePlayer(e.damage);e.attack=e.boss?1.15:1.4;e.rig?.play("punch");}else e.rig?.play("idle");if(e.rig)e.rig.mixer.update(dt);e.g.position.y=Math.sin(anim*4+e.g.position.x)*.025;if(e.boss){$("bossFill").style.width=(Math.max(0,e.hp/e.maxHp)*100)+"%";}}
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.hp<=0){burst(e.g.position.clone().add(new THREE.Vector3(0,1,0)),e.boss?0xb35cff:0x65d9c5,e.boss?48:14);scene.remove(e.g);enemies.splice(i,1);state.kills++;state.runEssence+=e.boss?35:3;state.essence+=e.boss?35:3;if(e.boss){$("bossbar").style.display="none";state.wave=Math.max(state.wave,3);}updateHud();save();}}
   for(let i=shots.length-1;i>=0;i--){const s=shots[i];if(!s.target||!enemies.includes(s.target)){scene.remove(s.mesh);shots.splice(i,1);continue;}const dest=s.target.g.position.clone().add(new THREE.Vector3(0,s.target.boss?1.3:.7,0));const v=dest.sub(s.mesh.position);const step=s.speed*dt;if(v.length()<step+.35){s.target.hp-=s.damage*((saved.upgrades||[]).includes("damage")?1.35:1);burst(s.mesh.position.clone(),0x74e9ed,6);scene.remove(s.mesh);shots.splice(i,1);}else{s.mesh.position.addScaledVector(v.normalize(),step);}}
   if(enemies.length===0){nextWave();}
