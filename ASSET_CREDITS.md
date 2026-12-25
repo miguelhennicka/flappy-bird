@@ -31,5 +31,8 @@
 ## ABYSSFALL: ECHOES OF THE VOID
 
 - **Three.js 0.164.1** — biblioteca de renderização 3D carregada via jsDelivr CDN. Licença MIT: https://github.com/mrdoob/three.js/blob/dev/LICENSE
-- **Modelos, cenário e efeitos do vertical slice** — geometria procedural criada no próprio projeto; não utiliza modelos externos nesta versão.
+- **Mago, zumbi e cavaleiro** — Vuena, *Free Low-Poly Characters (CC0)*, arquivos GLB com rig humanoide e animações idle/walk/run/jump/fall/punch/death. Licença CC0 1.0: https://github.com/Vuena/free-low-poly-characters-cc0
+- **Cenário e props de masmorra** — Kay Lousberg, *KayKit Dungeon Remastered 1.0*, modelos GLB de colunas, barris, baús, velas e estandartes. Licença CC0 1.0: https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
+- Os GLBs são carregados pelo navegador a partir dos repositórios públicos dos autores (raw.githubusercontent.com); os arquivos originais não são modificados.
+- **Efeitos de magia** — partículas e projéteis em tempo real no Three.js; ainda são efeitos gerados pelo código.
 - **Áudio** — efeitos sonoros sintetizados pela Web Audio API; não há gravações ou músicas de terceiros nesta versão.
